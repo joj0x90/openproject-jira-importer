@@ -37,7 +37,7 @@ const DEFAULT_FIELDS = [
   "watches",
 ].join(",");
 
-async function getAllJiraIssues(projectKey, fields = DEFAULT_FIELDS) {
+async function getAllJiraIssues(projectKey, customJQL = null, fields = DEFAULT_FIELDS) {
   try {
     let allIssues = [];
     const maxResults = 100;
@@ -47,6 +47,7 @@ async function getAllJiraIssues(projectKey, fields = DEFAULT_FIELDS) {
     if (!projectKey) {
       throw new Error("Project key is required");
     }
+    customJQL = customJQL ?? `project = "${projectKey}" ORDER BY created ASC`;
 
     // Validate project key format
     if (!/^[A-Z][A-Z0-9_]+$/.test(projectKey)) {
@@ -60,7 +61,7 @@ async function getAllJiraIssues(projectKey, fields = DEFAULT_FIELDS) {
       console.log(`Fetching issues page ${page}...`);
       try {
         const body = {
-          jql: `project = "${projectKey}" ORDER BY created ASC`,
+          jql: customJQL,
           maxResults,
           fields: fields.split ? fields.split(",") : fields,
           expand: "renderedFields",
@@ -77,6 +78,7 @@ async function getAllJiraIssues(projectKey, fields = DEFAULT_FIELDS) {
             console.warn("1. The project key is correct");
             console.warn("2. The project contains issues");
             console.warn("3. You have permission to view issues");
+            console.warn("4. check your customJQL, if you have one");
           }
           break;
         }

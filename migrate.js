@@ -59,8 +59,33 @@ async function promptForMigrationOptions() {
     let isProd = false;
     let skipUpdates = false;
     let specificIssues = null;
+    let customJQL = null;
 
     if (migrationType === "full") {
+      // Prompt for JQL
+      const defaultJQL = `project = ${jiraProject} ORDER BY created ASC`;
+      const { updateQuery, jql } = await inquirer.prompt([
+        {
+          type: "confirm",
+          name: "updateQuery",
+          message: `Would you like to edit the default JQL query: ${defaultJQL}?`,
+          default: false,
+        },
+        {
+          type: "input",
+          name: "jql",
+          message: `Edit the JQL query (keep 'project = ${jiraProject}' prefix, edit the rest):`,
+          when: (answers) => answers.updateQuery,
+          validate: (input) => {
+            if (!input.replace(/\s/g, '').startsWith(`project=${jiraProject}`)) {
+              return `JQL must start with "project = ${jiraProject}"`;
+            }
+            return true;
+          }
+        }
+      ])
+      customJQL = updateQuery ? jql : defaultJQL;
+
       // Prompt for update mode
       const { updateMode } = await inquirer.prompt([
         {
@@ -115,6 +140,7 @@ async function promptForMigrationOptions() {
     console.log(`- Jira Project: ${jiraProject}`);
     console.log(`- OpenProject ID: ${openProjectId}`);
     console.log(`- Migration Type: ${migrationType}`);
+    console.log(`- JQL: "${customJQL}"`);
     if (migrationType === "full") {
       console.log(
         `- Update Mode: ${skipUpdates ? "Skip existing" : "Update existing"}`
@@ -146,7 +172,8 @@ async function promptForMigrationOptions() {
       isProd,
       specificIssues,
       skipUpdates,
-      mapResponsible
+      mapResponsible,
+      customJQL
     );
   } catch (error) {
     console.error("Error during migration setup:", error.message);

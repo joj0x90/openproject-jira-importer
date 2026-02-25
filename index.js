@@ -65,12 +65,14 @@ async function migrateIssues(
   isProd,
   specificIssues,
   skipUpdates,
-  mapResponsible
+  mapResponsible,
+  customJQL
 ) {
   console.log(
     `Starting migration for project ${jiraProjectKey} to OpenProject project ${openProjectId}`
   );
   console.log("Production mode:", isProd ? "yes" : "no");
+  console.log(`Custom JQL: ${customJQL}`);
   console.log(
     "Map Jira creator to OpenProject accountable:",
     mapResponsible ? "yes" : "no"
@@ -120,7 +122,7 @@ async function migrateIssues(
   // Get Jira issues
   const jiraIssues = specificIssues
     ? await getSpecificJiraIssues(jiraProjectKey, specificIssues)
-    : await getAllJiraIssues(jiraProjectKey);
+    : await getAllJiraIssues(jiraProjectKey, customJQL);
 
   console.log(`Found ${jiraIssues.length} Jira issues to process`);
   console.log("Issues will be processed in chronological order (oldest first)");
